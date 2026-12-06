@@ -98,7 +98,7 @@ localparam CONF_STR = {
 	"P3O[38],Printer,Off,UART;",
 	"P3-;",	
 
-	"P3O[27:23],Boot key,Auto,None,3 (J-VIP Life),4 (J-VIP Black Jack),A (J-VIP Animal Race),C (Monitor),D (J-VIP Serial),E (J-VIP CHIP-8),F (J-VIP Pinball);",
+	"P3O[48:44],Boot key,Auto,None,3 (J-VIP Life),4 (J-VIP Black Jack),A (J-VIP Animal Race),C (Monitor),D (J-VIP Serial),E (J-VIP CHIP-8),F (J-VIP Pinball);",
 	"P3T[0],Reset;",
 	"P3-;",
 
@@ -140,6 +140,8 @@ wire         tape_wait, tape_loaded, tape_playing, tape_error;
 // Board selects. Auto: fitted while the last program loaded was a .c8x
 // (CHIP-8X expects the VP-590 and VP-595), absent after a .ch8 or .bin.
 // Bits 3 and 17 held the old None/VP-590 and None/VP-595 options; left unused.
+// Bits 27:23 held the Boot key before its entries were reordered; left unused
+// so a setting saved in the old order comes back as Auto.
 reg          c8x_mode = 0;
 wire         ld_sgame = ioctl_index[5:0] == 6'd6;
 always @(posedge clk_sys)
@@ -389,7 +391,7 @@ always @(posedge clk_sys) if (ld_prog) prog_loaded <= 1;
 
 // OSD index: 0 Auto, 1 None, 2 '3', 3 '4', 4 A, 5 C, 6 D, 7 E, 8 F.
 // Auto holds C (monitor) until a program is loaded, then holds nothing.
-wire [4:0] reset_key = status[27:23];
+wire [4:0] reset_key = status[48:44];
 reg  [3:0] hold_key;
 always @(*) begin
 	case (reset_key)
