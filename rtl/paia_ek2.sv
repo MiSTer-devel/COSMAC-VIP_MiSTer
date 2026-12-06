@@ -9,7 +9,7 @@ module paia_ek2
 	input               run,
 	input               enable,
 	input         [7:0] data,
-	output signed [8:0] audio
+	output signed [9:0] audio            // four drums, each up to +/-128
 );
 
 reg        strike_d = 0;
@@ -76,14 +76,16 @@ wire signed [16:0] conga_product = $signed({{9{conga_wave[7]}}, conga_wave}) * $
 wire signed [16:0] snare_product = $signed({{9{snare_wave[7]}}, snare_wave}) * $signed({8'd0, snare_env});
 wire signed [16:0] clave_product = $signed({{9{clave_wave[7]}}, clave_wave}) * $signed({8'd0, clave_env});
 
-wire signed [7:0] bass_sample  = bass_product >>> 10;
-wire signed [7:0] conga_sample = conga_product >>> 10;
-wire signed [7:0] snare_sample = snare_product >>> 10;
-wire signed [7:0] clave_sample = clave_product >>> 10;
+// A struck drum peaks at +/-128, about twice one Supersound voice at full
+// volume, since a hit decays within tens of milliseconds.
+wire signed [7:0] bass_sample  = bass_product >>> 8;
+wire signed [7:0] conga_sample = conga_product >>> 8;
+wire signed [7:0] snare_sample = snare_product >>> 8;
+wire signed [7:0] clave_sample = clave_product >>> 8;
 
-assign audio = $signed({bass_sample[7], bass_sample}) +
-	$signed({conga_sample[7], conga_sample}) +
-	$signed({snare_sample[7], snare_sample}) +
-	$signed({clave_sample[7], clave_sample});
+assign audio = $signed({{2{bass_sample[7]}}, bass_sample}) +
+	$signed({{2{conga_sample[7]}}, conga_sample}) +
+	$signed({{2{snare_sample[7]}}, snare_sample}) +
+	$signed({{2{clave_sample[7]}}, clave_sample});
 
 endmodule

@@ -455,7 +455,7 @@ wire  [2:0] exp_n;
 wire  [1:0] exp_sc;
 wire        ss_int_n, ss_minh, ss2_minh;
 wire signed [7:0] ss_audio, ss2_audio;
-wire signed [8:0] drum_audio;
+wire signed [9:0] drum_audio;
 wire        exp_tpa, exp_tpb, exp_mrd_n, exp_mwr_n, exp_run;
 wire  [7:0] ram_bus;
 wire        ram_oe, ram_indis;
@@ -879,17 +879,27 @@ assign AUDIO_MIX = 0;
 // The VP-595 replaces the on-board tone. The Supersound manual says to
 // disconnect the VIP speaker, so the on-board tone goes with it. With serial
 // on, Q is TX and idles high, so the on-board tone is muted.
-// Ten bits leave headroom for four Supersound voices and the drum card.
+// Every tone voice has the same scale (a Supersound voice at full volume or
+// the beeper is about +/-60), so the second Supersound card adds voices
+// without halving the first two. The sum is scaled by 96 and clamped: two
+// full voices peak at -9 dBFS, four at -3 dBFS, one drum hit at -8.5 dBFS.
+// Drum hits over four loud voices can reach the clamp.
 wire signed [7:0] audio_one = supersound  ? ss_audio  :
                               sound_board ? snd_audio :
                               serial      ? 8'sd0     : audio;
-wire signed [9:0] audio_base = ss_four ?
-	{{2{ss_audio[7]}}, ss_audio} + {{2{ss2_audio[7]}}, ss2_audio} :
-	{{1{audio_one[7]}}, audio_one, 1'b0};
-wire signed [9:0] audio_out = audio_base + {{1{drum_audio[8]}}, drum_audio};
+wire signed [8:0] tone_mix = ss_four ?
+	$signed({ss_audio[7], ss_audio}) + $signed({ss2_audio[7], ss2_audio}) :
+	$signed({audio_one[7], audio_one});
+wire signed [10:0] mix = $signed({{2{tone_mix[8]}}, tone_mix}) +
+	$signed({drum_audio[9], drum_audio});
+wire signed [17:0] mix_w = mix;
+wire signed [17:0] mix_scaled = (mix_w <<< 6) + (mix_w <<< 5);
+wire signed [15:0] audio_pcm =
+	mix_scaled >  18'sd32767 ? 16'h7FFF :
+	mix_scaled < -18'sd32768 ? 16'h8000 : mix_scaled[15:0];
 
-assign AUDIO_L   = {audio_out, 6'd0};
-assign AUDIO_R   = {audio_out, 6'd0};
+assign AUDIO_L   = audio_pcm;
+assign AUDIO_R   = audio_pcm;
 
 assign LED_USER = q;
 
