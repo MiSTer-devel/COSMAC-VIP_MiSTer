@@ -98,7 +98,7 @@ localparam CONF_STR = {
 	"P3O[38],Printer,Off,UART;",
 	"P3-;",	
 
-	"P3O[27:23],Boot key,Auto,None,C (Monitor),3 (J-VIP Life),4 (J-VIP Black Jack),A (J-VIP Animal Race),D (J-VIP Serial),E (J-VIP CHIP-8),F (J-VIP Pinball);",
+	"P3O[27:23],Boot key,Auto,None,3 (J-VIP Life),4 (J-VIP Black Jack),A (J-VIP Animal Race),C (Monitor),D (J-VIP Serial),E (J-VIP CHIP-8),F (J-VIP Pinball);",
 	"P3T[0],Reset;",
 	"P3-;",
 
@@ -387,14 +387,15 @@ wire       ld_prog = ioctl_download && (ioctl_index[7:0] == 8'h01 || ioctl_index
 reg        prog_loaded = 0;
 always @(posedge clk_sys) if (ld_prog) prog_loaded <= 1;
 
-// OSD index: 0 Auto, 1 None, 2 C, 3 '3', 4 '4', 5 A, 6 D, 7 E, 8 F
+// OSD index: 0 Auto, 1 None, 2 '3', 3 '4', 4 A, 5 C, 6 D, 7 E, 8 F.
+// Auto holds C (monitor) until a program is loaded, then holds nothing.
 wire [4:0] reset_key = status[27:23];
 reg  [3:0] hold_key;
 always @(*) begin
 	case (reset_key)
-		5'd3:    hold_key = 4'h3;
-		5'd4:    hold_key = 4'h4;
-		5'd5:    hold_key = 4'hA;
+		5'd2:    hold_key = 4'h3;
+		5'd3:    hold_key = 4'h4;
+		5'd4:    hold_key = 4'hA;
 		5'd6:    hold_key = 4'hD;
 		5'd7:    hold_key = 4'hE;
 		5'd8:    hold_key = 4'hF;
