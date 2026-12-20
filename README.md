@@ -23,14 +23,14 @@ An RCA COSMAC VIP (1977) core for the MiSTer FPGA. The RTL is written from scrat
 - **Load CHIP-8X**: the same for a `.c8x` file, with the CHIP-8X interpreter.
 - **Load SUPER-CHIP**: select 32K RAM in System and load a `.sc8` game. This entry also accepts Super-Chip games named `.ch8`. Press hex `A` at the interpreter's startup screen to run the game. The loader copies `boot3.rom` to `0000`, loads the game at `0800`, and enables 128×64 video.
 - **Load Binary**: loads a `.bin` file at 0000 and runs it.
-- **Load ROM (8000-FFFF)** (System page): replaces the monitor ROM with an image of up to 32K. A ROM larger than 512 bytes is treated as a J-VIP / VIP-S board, which needs the reset latch those boards add. Reloading the core restores `boot0.rom`.
+- **Load ROM (8000-FFFF)**: replaces the monitor ROM with an image of up to 32K. A ROM larger than 512 bytes is treated as a J-VIP / VIP-S board, which needs the reset latch those boards add. Reloading the core restores `boot0.rom`.
 
 ## The OSD
 
-- **Input**: Joystick profile, Keyboard (Hex keypads or ASCII).
-- **Video**: aspect ratio, scale, borders, vertical crop, crop offset, B/W palette.
-- **System**: RAM, Color board, Sound board, Voices and Tempo (Supersound only), Elf panel, Serial, Printer, Load ROM, Boot key, Reset.
+- **Main page**: the loaders (including Load ROM), Joystick profile, then the pages below.
+- **Audio & Video**: aspect ratio, scale, vertical crop, crop offset, borders, B/W palette.
 - **Tape**: load, play from the start, stop, select the ADC input and its phase.
+- **System**: RAM, Keyboard (Hex keypads or ASCII), Elf panel, Color board, Sound board, Voices, Tempo and Drum card (Supersound only), Serial, Printer, Boot key, Reset.
 
 ## Tape playback
 

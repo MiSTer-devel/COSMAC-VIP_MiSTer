@@ -53,17 +53,13 @@ localparam CONF_STR = {
 	"F4,C8X,Load CHIP-8X;",
 	"F6,SC8CH8,Load SUPER-CHIP;",
 	"F2,BIN,Load Binary;",
+	"F3,ROMBIN,Load ROM (8000-FFFF);",
+	"-;",
+	"O[16],Joystick,8-way,CHIP-8;",
 	"-;",
 
-	// === INPUT ===
-	"P1,Input;",
-	"P1O[16],Joystick,8-way,CHIP-8;",
-	"P1-;",
-	
-	"P1O[18],Keyboard,Hex keypads,ASCII;",
-
-	// === VIDEO ===
-	"P2,Video;",
+	// === AUDIO & VIDEO ===
+	"P2,Audio & Video;",
 	"P2-;",
 	"P2O[122:121],Aspect ratio,Original,Full Screen,[ARC1],[ARC2];",
 	"P2O[8:7],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer;",
@@ -78,12 +74,23 @@ localparam CONF_STR = {
 
 	"D1P2O[15:14],B/W palette,White,Amber,Green,Inverted;",
 
-	// === SYSTEM ===
-	"P3,System;",
+	// === TAPE ===
+	"P4,Tape;",
+	"P4-;",
+	"D4P4F7,TAP,Load Tape;",
+	"D5P4R[40],Play from Start;",
+	"d6P4T[43],Stop Tape;",
+	"h6P4-,Tape Playing;",
+	"h7P4-,Tape Error;",
+	"D8P4O[39],Tape Input,Virtual,ADC;",
+	"d4P4O[42],ADC Phase,Normal,Inverted;",
 
-	"P3F3,ROMBIN,Load ROM (8000-FFFF);",
+	// === SYSTEM ===
+	// 16 lines with the Supersound options shown, a full OSD page.
+	"P3,System;",
 	"P3-;",
 	"P3O[31:29],RAM,4K,8K,16K,32K,2K (stock);",
+	"P3O[18],Keyboard,Hex keypads,ASCII;",
 	"P3O[28],Elf panel,Off,On;",
 	"P3-;",
 
@@ -96,21 +103,11 @@ localparam CONF_STR = {
 
 	"D3P3O[36],Serial (EF2/Q),Off,On;",
 	"P3O[38],Printer,Off,UART;",
-	"P3-;",	
+	"P3-;",
 
 	"P3O[48:44],Boot key,Auto,None,3 (J-VIP Life),4 (J-VIP Black Jack),A (J-VIP Animal Race),C (Monitor),D (J-VIP Serial),E (J-VIP CHIP-8),F (J-VIP Pinball);",
 	"P3T[0],Reset;",
-	"P3-;",
-
-	// === TAPE ===
-	"P4,Tape;",
-	"D4P4F7,TAP,Load Tape;",
-	"D5P4R[40],Play from Start;",
-	"d6P4T[43],Stop Tape;",
-	"h6P4-,Tape Playing;",
-	"h7P4-,Tape Error;",
-	"D8P4O[39],Tape Input,Virtual,ADC;",
-	"d4P4O[42],ADC Phase,Normal,Inverted;",
+	"-;",
 
 	// === RESET ===
 	"R[0],Reset and close OSD;",
