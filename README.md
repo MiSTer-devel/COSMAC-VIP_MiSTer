@@ -6,7 +6,7 @@ An RCA COSMAC VIP (1977) core for the MiSTer FPGA. The RTL is written from scrat
 
 - Working: CDP1802, CDP1861, 2K to 32K RAM, hex keypad, beeper, CHIP-8 (`.ch8`), CHIP-8X (`.c8x`) and binary (`.bin`) loading, a 32K ROM socket (J-VIP / VIP-S ROMs).
 - Expansion boards: VP-570 RAM, VP-580 second keypad (VP-585 interface), VP-590 color board, VP-595 sound board, VIP Supersound card, VP-601/611 ASCII keyboard.
-- Virtual TAP playback, printer capture over UART, J-VIP serial, the Elf front panel and Super-Chip are tested on MiSTer hardware. The PAiA drum card still awaits hardware verification.
+- Tested on MiSTer hardware: virtual tape playback, printer capture over UART, J-VIP serial, the Elf front panel, Super-Chip, the Supersound card and the PAiA drum card.
 
 ## Setup
 
@@ -38,7 +38,7 @@ In the stock monitor, enter the four-digit destination address, press hex `B`, t
 
 See [Tools](#tools) for making `.tap` files from WAV recordings or memory images. TAP contains `VIP1`, a little-endian 32-bit interval count, then one little-endian 32-bit word per interval. Bit 31 is the EF2 pin level and bits 30:0 are its duration in microseconds. The payload limit is 8 MiB.
 
-For a physical player, select **Tape Input > ADC** and use **ADC Phase** if the player reverses polarity. Disable J-VIP serial to use either tape input. Tape recording from Q remains pending.
+For a physical player, select **Tape Input > ADC** and use **ADC Phase** if the player reverses polarity. Disable J-VIP serial to use either tape input.
 
 ## Tools
 
@@ -48,6 +48,7 @@ The `tools/` scripts run on a PC with Python 3, except `vip-serial.sh`, which ru
 - `python tools/vip-tape.py encode source.bin output.tap`: writes a memory image as a tape in the monitor's format, timed like its Tape Write (key F).
 - `python tools/vip-tape.py decode source.tap output.bin`: reads a tape back the way the monitor's Tape Read (key B) does, to check a WAV transfer against a known binary. `--block` picks a recording when a tape holds more than one, and `--level` forces the EF2 polarity.
 - `python tools/fpb-tape.py image.bin output.tap`: makes a VP-701 Floating Point BASIC tape. FP BASIC's bootstrap page has its own tape format, which `vip-tape.py` can't produce. `--start` and `--end` (hex) pick the range, 0100-3FFF by default.
+- `python tools/printer-test.py output.bin`: writes a printer test program for **Load Binary**. It prints a banner, every printable ASCII character and `END OF TEST`, using the same OUT 3 / Q / EF3 handshake as published printer software. See [Printer capture](#printer-capture).
 - `tools/vip-serial.sh`: bridges the core's serial port to TCP port 2323 so a terminal on another computer can talk to the J-VIP serial monitor (Boot key D). Copy it to `/media/fat/Scripts/` and run it from the Scripts menu; run it again to stop. Connect with a raw TCP client (PuTTY "Raw", nc), not telnet.
 
 ## Boards
@@ -55,7 +56,7 @@ The `tools/` scripts run on a PC with Python 3, except `vip-serial.sh`, which ru
 - **RAM**: 4K (default), 8K, 16K, 32K, or 2K (stock). The VIP shipped with 2K on the board; RCA's VP-44 kit filled it to 4K. 8K, 16K and 32K add one, three or seven VP-570 4K boards from 1000 up. Changing RAM resets the machine, since the monitor sizes RAM at reset and CHIP-8 puts its display at the top of on-board RAM (0700 on 2K, 0F00 otherwise).
 - **Color board**: the VP-590. It also switches the CPU clock to the VP-590's 1.79 MHz, as on real hardware.
 - **Sound board**: the VP-595, a CDP1863 tone generator that replaces the on-board beeper, or the Supersound.
-- **Supersound**: Joe Weisbecker's VIP Supersound card (July 1978), built from his schematic. RCA's later VP-550 Super Sound board appears to be the same design, but this hasn't been checked against a VP-550 manual. Two CDP1863 tone channels, each with a four-octave crossbar and 16 volume steps, written as memory at 8001-8030. A tempo oscillator interrupts the 1802; **Tempo** stands in for the card's knob (50-250 Hz). The manual says to disconnect the VIP speaker, so the beeper is silent while the card is fitted. Weisbecker's Pin-8 player and its tunes load as `.bin`. **Voices** 4 (off by default) adds a second card at 4001-4030 for channels C and D, as the 4-channel VP-551 does in Emma 02; it plays the 4-channel Pin-8. **Drum card** (off by default) adds the four triggers in the July 1978 VIP wiring for the PAiA EK-2: clave, conga, snare and heavy bass. Drum sounds are synthesized approximations.
+- **Supersound**: Joe Weisbecker's VIP Supersound card (July 1978), built from his schematic. RCA's later VP-550 Super Sound board appears to be the same design, but this hasn't been checked against a VP-550 manual. Two CDP1863 tone channels, each with a four-octave crossbar and 16 volume steps, written as memory at 8001-8030. A tempo oscillator interrupts the 1802; **Tempo** stands in for the card's knob (50-250 Hz). The manual says to disconnect the VIP speaker, so the beeper is silent while the card is fitted. Weisbecker's Pin-8 player and its tunes load as `.bin`. **Voices** 4 (off by default) adds a second card at 4001-4030 for channels C and D, as the 4-channel VP-551 does in Emma 02; it plays the 4-channel Pin-8. **Drum card** (off by default) adds the four triggers in the July 1978 VIP wiring for the PAiA EK-2: clave, conga, snare and heavy bass. The drum sounds are synthesized.
 - **Auto** (Color board and Sound board): the board is fitted while the last program loaded was a `.c8x`, since CHIP-8X expects the VP-590 and VP-595, and removed after a `.ch8` or `.bin`.
 - **Elf panel** (off by default, not part of a real VIP): adds the COSMAC Elf's port 4 so Elf programs that use the front panel can run. OUT 4 shows a byte on two hex displays, INP 4 reads the eight data switches, and the IN button is on EF4. Set the switches Elf II style: each hex keypad key shifts its digit in (3 then A gives 3A). Enter is IN. An overlay shows the switches, the hex displays and a Q LED below the picture, or over its bottom edge when the borders are hidden.
 
@@ -91,7 +92,7 @@ From an SSH session on MiSTer, start capture before running the VIP program:
 )
 ```
 
-Press Ctrl+C after the program finishes. Use a new filename for each capture. The file contains seven-bit printer data, including control characters.
+Press Ctrl+C after the program finishes. To check the setup, load the program from `tools/printer-test.py`: it finishes in under a second with nothing on screen, and the capture should hold its 139 bytes of text. Use a new filename for each capture. The file contains seven-bit printer data, including control characters.
 
 Printer software uses OUT 3 for data, Q for the strobe, and EF3 for busy. EF3 is shared with the hex keypad. Leave zero in the output latch before using Q for another purpose. Sound hardware sharing OUT 3 or Q can also respond to printer writes.
 
@@ -116,7 +117,7 @@ Joysticks 1 and 2 drive keypads 1 and 2 (OSD **Joystick**):
 | 8-way | 2 / 8 / 4 / 6 | 1 3 7 9 | 5 | 0 |
 | CHIP-8 | 5 / 8 / 7 / 9 | - | 6 | 4 |
 
-The CHIP-8 profile follows the key layout most common in the [CHIP-8 database](https://github.com/chip-8/chip-8-database). Games with other layouts need the keyboard for now.
+The CHIP-8 profile follows the key layout most common in the [CHIP-8 database](https://github.com/chip-8/chip-8-database). For games with other layouts, use the keyboard.
 
 ## Video
 
