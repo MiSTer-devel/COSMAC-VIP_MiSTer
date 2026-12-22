@@ -8,7 +8,6 @@
 // The board's 1862 drives the bus CLOCK line (7.15909 MHz / 4 = 1.7897725 MHz,
 // per the VIPER 2.03.17 schematic); COSMAC-VIP.sv switches the CPU clock enable
 // to that rate while the board is selected.
-// TODO: VP-580 keypad jacks (latch on OUT 2, J1 on EF3, J2 on EF4).
 
 module vp590
 (
@@ -27,8 +26,8 @@ module vp590
 
 	// 1861 line buffer slots and video
 	input            dma_stb,
-	input      [2:0] dma_idx,
-	input      [2:0] dot_idx,
+	input      [4:0] dma_idx,
+	input      [4:0] dot_idx,
 	input            disp_en,
 	input            luma,
 	input            blank,
@@ -41,8 +40,8 @@ reg  [7:4] a_hi;
 reg        a12, con;
 reg  [1:0] bg_idx;
 reg  [2:0] cram[256];
-reg  [2:0] cbuf[8];
-reg  [7:0] cbuf_con;
+reg  [2:0] cbuf[32];
+reg [31:0] cbuf_con;
 reg  [2:0] dot_col;
 reg        dot_con;
 
